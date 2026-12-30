@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="PipPulse independent forex signal prototype">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<title>PipPulse</title>
+<style>
+:root{color-scheme:dark;--bg:#080e19;--panel:#111b2b;--panel2:#172338;--line:#26364e;--muted:#9aabc2;--text:#edf4ff;--green:#35d49a;--red:#ff6b78;--gold:#ffc857;--blue:#69a9ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1424,#070c15 60%);color:var(--text);font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:18px 16px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#0b1220ed;backdrop-filter:blur(12px);z-index:3;border-bottom:1px solid #1d2b40}
+.brand{font-size:22px;font-weight:850;letter-spacing:.3px}.brand span{color:var(--green)}.sub{color:var(--muted);font-size:11px;margin-top:2px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:7px;height:7px;background:var(--gold);border-radius:50%;margin-right:5px}
+main{max-width:760px;margin:auto;padding:14px 12px 38px}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.card{background:linear-gradient(145deg,#121e30,#0f1929);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 26px #0002}
+label{font-size:11px;color:var(--muted);display:block;margin-bottom:6px}select,button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+select{width:100%;appearance:auto}.pair{flex:1}.price{text-align:right;font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}.change{font-size:11px;color:var(--muted);text-align:right}
+.tabs{display:flex;gap:6px;overflow:auto}.tabs button{padding:8px 12px;white-space:nowrap}.tabs button.active{background:#1d3b52;border-color:#3c7997;color:#dff7ff}
+.signal{display:flex;justify-content:space-between;align-items:center;gap:10px}.signalName{font-size:24px;font-weight:850;letter-spacing:.3px}.signalName.buy{color:var(--green)}.signalName.sell{color:var(--red)}.signalName.wait{color:var(--gold)}
+.signalMeta{color:var(--muted);font-size:11px;line-height:1.6;text-align:right}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.metric{background:#0b1422;border:1px solid #1d2c42;border-radius:10px;padding:9px}.metric b{display:block;font-size:13px;margin-top:3px}.metric small{font-size:10px;color:var(--muted)}
+.chartWrap{height:260px;position:relative;margin-top:10px}canvas{width:100%;height:100%;display:block}.chartLegend{display:flex;gap:12px;color:var(--muted);font-size:10px;margin-top:8px}
+.notice{font-size:11px;color:var(--muted);line-height:1.5}.notice strong{color:var(--gold)}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow button{flex:1}.primary{background:#163e45;border-color:#267b70}.events{display:flex;flex-direction:column;gap:8px}.event{display:flex;justify-content:space-between;gap:10px;padding:9px;background:#0b1422;border-radius:10px;border:1px solid #1c2b40}.event strong{font-size:12px}.event small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.impact{color:var(--gold);font-size:10px;white-space:nowrap}.footer{text-align:center;color:#71839b;font-size:10px;padding:8px 18px 24px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#21334a;border:1px solid #45617f;padding:10px 14px;border-radius:12px;display:none;z-index:10;max-width:90%;font-size:12px}
+@media(min-width:620px){main{padding-top:22px}.chartWrap{height:340px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">Pip<span>Pulse</span></div><div class="sub">Independent market-data prototype · Manual trading only</div></div><div class="pill" id="connection"><span class="dot"></span>Connecting</div></header>
+<main>
+  <section class="card">
+    <div class="row">
+      <div class="pair"><label>MARKET</label><select id="pair">
+        <option value="EURUSD">EURUSD · Euro / US Dollar</option>
+        <option value="GBPUSD">GBPUSD · Pound / US Dollar</option>
+        <option value="USDJPY">USDJPY · US Dollar / Yen</option>
+        <option value="XAUUSD">XAUUSD · Gold / US Dollar</option>
+      </select></div>
+      <div style="min-width:120px"><label>LIVE MID PRICE</label><div class="price" id="price">—</div><div class="change" id="priceMeta">Waiting for quote</div></div>
+    </div>
+    <div class="row between" style="margin-top:14px"><div class="tabs" id="timeframes"><button data-tf="1m">M1</button><button data-tf="5m" class="active">M5</button><button data-tf="15m">M15</button><button data-tf="30m">M30</button></div><button id="refresh" title="Refresh data">↻</button></div>
+  </section>
+
+  <section class="card">
+    <div class="signal"><div><label>CURRENT CLOSED-CANDLE SIGNAL</label><div class="signalName wait" id="signal">WAIT</div></div><div class="signalMeta" id="signalTime">Loading candles…</div></div>
+    <div class="grid">
+      <div class="metric"><small id="trendLabel">TREND (M15)</small><b id="trend">—</b></div>
+      <div class="metric"><small>RSI 14</small><b id="rsi">—</b></div>
+      <div class="metric"><small>MACD</small><b id="macd">—</b></div>
+      <div class="metric"><small>ATR 14</small><b id="atr">—</b></div>
+      <div class="metric"><small id="historyLabel">M15 EMA200 HISTORY</small><b id="trendHistory">0/200</b></div>
+    </div>
+    <p class="notice" id="reason" style="margin:12px 0 0">Waiting for market data.</p>
+  </section>
+
+  <section class="card">
+    <div class="row between"><div><strong>Price chart</strong><div class="sub" id="chartCaption">Closed and forming candles · mid-price feed</div></div><span class="pill" id="feedAge">—</span></div>
+    <div class="chartWrap"><canvas id="chart" aria-label="Candlestick chart"></canvas></div>
+    <div class="chartLegend"><span>● BUY / STRONG BUY</span><span>● SELL / STRONG SELL</span><span>— EMA 50</span></div>
+  </section>
+
+  <section class="card">
+    <div class="row between"><strong>News calendar</strong><span class="pill">High impact · USD / EUR / GBP / JPY</span></div>
+    <div class="events" id="events" style="margin-top:10px"><div class="notice">Loading upcoming economic releases…</div></div>
+  </section>
+
+  <section class="card">
+    <strong>Alerts & settings</strong>
+    <p class="notice">Enable browser notifications to receive signal alerts while PipPulse is open. This prototype does not yet send server-side push notifications when the app is closed.</p>
+    <div class="btnrow"><button class="primary" id="notify">Enable notifications</button><button id="install" hidden>Install app</button></div>
+    <p class="notice" id="notifyStatus" style="margin-bottom:0">Notifications not enabled.</p>
+  </section>
+
+  <section class="card">
+    <strong>Data and safety</strong>
+    <p class="notice">Market data is supplied by Biquote, an independent indicative feed, not FBS. Prices, spreads, candle construction and signal timing can differ from your broker. Biquote's rolling feed supplies up to 192 M15 candles; PipPulse now saves closed M15 candles on this device and merges each new candle into its local history until the original 200-period EMA has enough data. Keep the app open and online while it collects the remaining candles. The EMA200 is not shortened or estimated.</p>
+    <p class="notice"><strong>Prototype only:</strong> not financial advice or a trading recommendation. No order execution is included. Validate data and signals on demo before considering any use with real funds.</p>
+  </section>
+</main>
+<div class="footer">PipPulse · Prototype 0.1 · No automatic trading</div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body></html>
