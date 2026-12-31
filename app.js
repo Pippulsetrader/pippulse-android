@@ -88,10 +88,38 @@ $('pair').addEventListener('change',e=>{state.pair=e.target.value;state.chartOff
 $('timeframes').addEventListener('click',e=>{const b=e.target.closest('button[data-tf]');if(!b)return;state.chartOffset=0;state.tf=b.dataset.tf;document.querySelectorAll('#timeframes button').forEach(x=>x.classList.toggle('active',x===b));refreshAll()});
 $('refresh').addEventListener('click',refreshAll);
 
-const chart=$('chart');
+
 const chart=$('chart');
 let drag=null;
+chart.style.touchAction='pan-y';
+chart.style.userSelect='none';
 
+chart.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  drag={id:e.pointerId,lastX:e.clientX,carry:0};
+  chart.setPointerCapture(e.pointerId);
+});
+
+chart.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  drag.carry-=e.clientX-drag.lastX;
+  drag.lastX=e.clientX;
+
+  const step=Math.max(4,chart.clientWidth/65);
+  const shift=Math.trunc(drag.carry/step);
+
+  if(shift!==0){
+    state.chartOffset=Math.max(0,Math.min(
+      Math.max(0,state.bars.length-20),
+      state.chartOffset+shift
+    ));
+    drag.carry-=shift*step;
+    renderChart();
+  }
+});
+
+chart.addEventListener('pointerup',()=>{drag=null});
+chart.addEventListener('pointercancel',()=>{drag=null});
 chart.style.touchAction='pan-y';
 chart.style.userSelect='none';
 
