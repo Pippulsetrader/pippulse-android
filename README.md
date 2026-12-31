@@ -43,3 +43,12 @@ The prototype can request browser notification permission and issue local notifi
 - Validate XAUUSD symbol availability and session handling.
 - Add automated unit tests and production error telemetry.
 - Do not use signals for live trading until independently validated.
+
+
+## v0.5 Balanced scalping update
+- M1/M5 are the intended entry timeframes; M15/M30 remain available for broader context.
+- Signal logic requires higher-timeframe EMA50/EMA200 direction, local EMA20/EMA50 alignment, RSI momentum (>=52 for BUY, <=48 for SELL), MACD agreement, and a closed-candle break of the prior candle high/low.
+- Strong signals require additional RSI momentum and breakout distance.
+- Trade plan: estimated entry at the latest closed candle close; SL 1.2 x ATR(14); TP1 1R, TP2 1.5R, TP3 2R.
+- WAIT remains when history, data quality, spread or setup conditions are insufficient. No trade execution is performed.
+- This is an experimental signal design and must be tested on demo; it does not promise accuracy or profit. Independent feed prices may differ from FBS.

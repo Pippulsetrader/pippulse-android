@@ -20,7 +20,7 @@ select{width:100%;appearance:auto}.pair{flex:1}.price{text-align:right;font-size
 .tabs{display:flex;gap:6px;overflow:auto}.tabs button{padding:8px 12px;white-space:nowrap}.tabs button.active{background:#1d3b52;border-color:#3c7997;color:#dff7ff}
 .signal{display:flex;justify-content:space-between;align-items:center;gap:10px}.signalName{font-size:24px;font-weight:850;letter-spacing:.3px}.signalName.buy{color:var(--green)}.signalName.sell{color:var(--red)}.signalName.wait{color:var(--gold)}
 .signalMeta{color:var(--muted);font-size:11px;line-height:1.6;text-align:right}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.metric{background:#0b1422;border:1px solid #1d2c42;border-radius:10px;padding:9px}.metric b{display:block;font-size:13px;margin-top:3px}.metric small{font-size:10px;color:var(--muted)}
-.chartWrap{height:260px;position:relative;margin-top:10px}canvas{width:100%;height:100%;display:block}.chartLegend{display:flex;gap:12px;color:var(--muted);font-size:10px;margin-top:8px}
+.chartWrap{height:260px;position:relative;margin-top:10px;touch-action:pan-y}canvas{width:100%;height:100%;display:block}.chartLegend{display:flex;gap:12px;color:var(--muted);font-size:10px;margin-top:8px}
 .notice{font-size:11px;color:var(--muted);line-height:1.5}.notice strong{color:var(--gold)}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow button{flex:1}.primary{background:#163e45;border-color:#267b70}.events{display:flex;flex-direction:column;gap:8px}.event{display:flex;justify-content:space-between;gap:10px;padding:9px;background:#0b1422;border-radius:10px;border:1px solid #1c2b40}.event strong{font-size:12px}.event small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.impact{color:var(--gold);font-size:10px;white-space:nowrap}.footer{text-align:center;color:#71839b;font-size:10px;padding:8px 18px 24px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#21334a;border:1px solid #45617f;padding:10px 14px;border-radius:12px;display:none;z-index:10;max-width:90%;font-size:12px}
 @media(min-width:620px){main{padding-top:22px}.chartWrap{height:340px}.grid{grid-template-columns:repeat(4,1fr)}}
@@ -54,11 +54,23 @@ select{width:100%;appearance:auto}.pair{flex:1}.price{text-align:right;font-size
     <p class="notice" id="reason" style="margin:12px 0 0">Waiting for market data.</p>
   </section>
 
+  <section class="card" id="tradePlan">
+    <div class="row between"><strong>Scalping trade plan</strong><span class="pill" id="planSide">NO ACTIVE SETUP</span></div>
+    <div class="grid">
+      <div class="metric"><small>ENTRY</small><b id="planEntry">—</b></div>
+      <div class="metric"><small>STOP LOSS</small><b id="planSL">—</b></div>
+      <div class="metric"><small>TAKE PROFIT 1 · 1R</small><b id="planTP1">—</b></div>
+      <div class="metric"><small>TAKE PROFIT 2 · 1.5R</small><b id="planTP2">—</b></div>
+      <div class="metric"><small>TAKE PROFIT 3 · 2R</small><b id="planTP3">—</b></div>
+    </div>
+    <p class="notice" id="planNote">Waiting for a valid closed-candle setup.</p>
+  </section>
+
   <section class="card">
     <div class="row between"><div><strong>Price chart</strong><div class="sub" id="chartCaption">Closed and forming candles · mid-price feed</div></div><span class="pill" id="feedAge">—</span></div>
-    <div class="chartWrap"><canvas id="chart" aria-label="Candlestick chart"></canvas></div>
+    <div class="chartWrap"><canvas id="chart" aria-label="Candlestick chart"></canvas></div><div class="row between" style="margin-top:8px"><small class="sub" id="chartRange">Loading chart history…</small><button id="latestChart" type="button">Latest</button></div><p class="notice">Swipe left to view older candles; swipe right to move toward newer candles. Available history depends on the market-data feed.</p>
     <div class="chartLegend"><span>▲ BUY / STRONG BUY</span><span>▼ SELL / STRONG SELL</span><span>— EMA 50</span><span>SL · TP1 · TP2 · TP3</span></div>
-    <p class="notice">Entry is based on the latest closed candle. SL = 1 ATR; TP1 = 1R, TP2 = 2R, TP3 = 3R. Strong signals are highlighted. Levels are illustrative estimates, not guaranteed exits.</p>
+    <p class="notice">Entry is based on the latest closed candle. Balanced scalping: M1/M5 entry, higher-timeframe EMA trend, local EMA20/50 alignment, RSI momentum, MACD and closed-candle breakout. SL = 1.2 ATR; TP1 = 1R, TP2 = 1.5R, TP3 = 2R. Strong signals require more momentum. Levels are estimates, not guaranteed exits.</p>
   </section>
 
   <section class="card">
@@ -79,7 +91,7 @@ select{width:100%;appearance:auto}.pair{flex:1}.price{text-align:right;font-size
     <p class="notice"><strong>Prototype only:</strong> not financial advice or a trading recommendation. No order execution is included. Validate data and signals on demo before considering any use with real funds.</p>
   </section>
 </main>
-<div class="footer">PipPulse · Prototype 0.3 · Manual trading only</div>
+<div class="footer">PipPulse · Prototype 0.5 · Balanced scalping · Manual trading only</div>
 <div id="toast"></div>
 <script src="app.js"></script>
 </body></html>
