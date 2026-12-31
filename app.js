@@ -89,13 +89,11 @@ $('timeframes').addEventListener('click',e=>{const b=e.target.closest('button[da
 $('refresh').addEventListener('click',refreshAll);
 
 const chart=$('chart');
+const chart=$('chart');
 let drag=null;
 
 chart.style.touchAction='pan-y';
 chart.style.userSelect='none';
-
-let drag=null;
-chart.style.touchAction='pan-y';
 
 chart.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
@@ -105,17 +103,17 @@ chart.addEventListener('pointerdown',e=>{
 
 chart.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
-
   drag.carry-=e.clientX-drag.lastX;
   drag.lastX=e.clientX;
 
-  const step=chart.clientWidth/65;
+  const step=Math.max(4,chart.clientWidth/65);
   const shift=Math.trunc(drag.carry/step);
 
   if(shift!==0){
     state.chartOffset=Math.max(
       0,
-      Math.min(state.bars.length-20,state.chartOffset+shift)
+      Math.min(Math.max(0,state.bars.length-20),
+      state.chartOffset+shift)
     );
     drag.carry-=shift*step;
     renderChart();
@@ -123,8 +121,7 @@ chart.addEventListener('pointermove',e=>{
 });
 
 chart.addEventListener('pointerup',()=>{drag=null});
-chart.addEventListener('pointercancel',()=>{drag=null});,()=>{drag=null});;$('latestChart').addEventListener('click',()=>{state.chartOffset=0;renderChart()});const chart=$('chart');chart.addEventListener('pointerdown',e=>{state.dragStart={x:e.clientX,offset:state.chartOffset};chart.setPointerCapture(e.pointerId)});chart.addEventListener('pointerup',e=>{if(!state.dragStart)return;const dx=e.clientX-state.dragStart.x;const step=Math.max(1,Math.floor(65/Math.max(1,state.bars.length))*65);state.chartOffset=Math.max(0,Math.min(Math.max(0,state.bars.length-20),state.dragStart.offset+Math.round(dx/Math.max(4,chart.clientWidth/65))*-1));state.dragStart=null;renderChart()});chart.addEventListener('pointercancel',()=>{state.dragStart=null});
-$('notify').addEventListener('click',async()=>{if(!('Notification'in window)){toast('This browser does not support notifications.');return}const p=await Notification.requestPermission();state.notify=p==='granted';$('notifyStatus').textContent=state.notify?'Notifications enabled while this app is active.':'Notification permission not granted.';toast($('notifyStatus').textContent)});
+chart.addEventListener('pointercancel',()=>{drag=null});('click',async()=>{if(!('Notification'in window)){toast('This browser does not support notifications.');return}const p=await Notification.requestPermission();state.notify=p==='granted';$('notifyStatus').textContent=state.notify?'Notifications enabled while this app is active.':'Notification permission not granted.';toast($('notifyStatus').textContent)});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.installPrompt=e;$('install').hidden=false});
 $('install').addEventListener('click',async()=>{if(state.installPrompt){state.installPrompt.prompt();await state.installPrompt.userChoice;state.installPrompt=null}else toast('In Chrome, use menu ⋮ → Add to Home screen.')});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
