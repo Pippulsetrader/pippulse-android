@@ -57,7 +57,8 @@ select{width:100%;appearance:auto}.pair{flex:1}.price{text-align:right;font-size
   <section class="card">
     <div class="row between"><div><strong>Price chart</strong><div class="sub" id="chartCaption">Closed and forming candles · mid-price feed</div></div><span class="pill" id="feedAge">—</span></div>
     <div class="chartWrap"><canvas id="chart" aria-label="Candlestick chart"></canvas></div>
-    <div class="chartLegend"><span>● BUY / STRONG BUY</span><span>● SELL / STRONG SELL</span><span>— EMA 50</span></div>
+    <div class="chartLegend"><span>▲ BUY / STRONG BUY</span><span>▼ SELL / STRONG SELL</span><span>— EMA 50</span><span>SL · TP1 · TP2 · TP3</span></div>
+    <p class="notice">Entry is based on the latest closed candle. SL = 1 ATR; TP1 = 1R, TP2 = 2R, TP3 = 3R. Strong signals are highlighted. Levels are illustrative estimates, not guaranteed exits.</p>
   </section>
 
   <section class="card">
@@ -78,7 +79,7 @@ select{width:100%;appearance:auto}.pair{flex:1}.price{text-align:right;font-size
     <p class="notice"><strong>Prototype only:</strong> not financial advice or a trading recommendation. No order execution is included. Validate data and signals on demo before considering any use with real funds.</p>
   </section>
 </main>
-<div class="footer">PipPulse · Prototype 0.1 · No automatic trading</div>
+<div class="footer">PipPulse · Prototype 0.3 · Manual trading only</div>
 <div id="toast"></div>
 <script src="app.js"></script>
 </body></html>
