@@ -1,54 +1,32 @@
-# PipPulse Android prototype 0.2
+# PipPulse v0.7 — Analysis-first balanced scalping
 
-Installable Progressive Web App (PWA) prototype for Android. It is not an APK and it is not a custom indicator installed inside MT5 Android.
+Installable Android PWA prototype. This is not an APK and is not an MT5 indicator. It does not place orders.
 
-## Included
-- Initial watchlist: EURUSD, GBPUSD, USDJPY, XAUUSD
-- Independent indicative market data from Biquote public REST endpoints
-- M1, M5, M15, M30 candle display
-- M15 EMA 50/200 trend + entry-timeframe RSI 14 cross of 50
-- MACD 12/26/9 confirmation for STRONG signals
-- ATR 14 and spread/stale quote safety checks
-- High-impact economic calendar view for CPI/inflation, NFP/payrolls, rates/FOMC
-- Manual trading only; no order execution
+## Markets and timeframes
+- EURUSD, GBPUSD, USDJPY, XAUUSD
+- M1, M5, M15, M30
+- Biquote indicative live feed; not the user's FBS execution feed
 
-## EMA200 history limitation: addressed by local accumulation
-Biquote documents a rolling OHLC window of up to 192 M15 candles, which is eight short of the original 200-period EMA requirement. Version 0.2 now:
-1. Loads the available closed M15 candles from Biquote.
-2. Stores closed candles per symbol in browser local storage.
-3. Merges new closed M15 candles into the saved history on each refresh.
-4. Uses the original EMA200 only after at least 200 closed M15 bars are available.
-5. Keeps signals at WAIT until enough bars are collected.
+## v0.7 changes
+- Repairs the duplicate chart pointer handlers and malformed notification listener present in the prior deployed `app.js`.
+- Uses Biquote SignalR `/hubs/tick` for live tick updates and `ReceiveCandle` events for closed candles, with automatic reconnect and REST fallback.
+- Live ticks update the forming chart candle; signal analysis remains based on closed candles.
+- Analysis-first dashboard: EMA200 higher-timeframe direction, EMA20/50 local alignment, RSI, MACD, ATR, simple recent market-structure classification, and a six-check confluence score.
+- Displays potential/watch states separately from confirmed BUY/SELL. Confirmation requires at least five of six checks plus a pullback rejection or breakout trigger, and still respects spread and stale-feed guards.
+- Strong label requires all six checks. This is a rule-based prototype, not a proven accuracy claim.
+- Stores one active signal plan locally; tracks TP1/TP2 and closes the plan at TP3 or SL using indicative live bid/ask. Completed outcomes are stored in local device history. This tracker is not connected to an FBS position and does not execute or manage broker orders.
+- Chart supports horizontal pointer dragging and a Latest button.
+- Service worker cache version bumped to v0.7 to avoid serving the old broken app.js.
 
-With 192 closed bars available, it may take roughly two more hours of M15 candles to reach 200. The exact wait depends on how many closed bars the feed returns. Keep the app open and connected to the internet while collecting. Saved history remains on that device/browser origin; clearing site data or changing browser/device can erase it. This avoids introducing a second data provider or a mismatched historical feed.
+## Data source
+Biquote public API: `https://biquote.io/api`; SignalR hub: `https://biquote.io/hubs/tick`. Tick stream uses `Subscribe` and `ReceiveTick`; candle events use `SubscribeCandles` and `ReceiveCandle`. The browser loads the SignalR client from cdnjs.
 
-## Data source notes
-Biquote is an independent indicative feed, not FBS. Its bid/ask spread and mid-price may differ from FBS quotes. Compare the app's feed with your FBS terminal before using any signals.
+## Deployment
+Upload/replace `app.js`, `index.html`, `sw.js`, and `README.md` in the repository root, then commit to `main`. Keep `manifest.webmanifest` and `assets/icon.svg` unchanged. Netlify should deploy from the linked GitHub repository. After deployment, close old app tabs and reopen the site; if installed PWA remains stale, clear site data or remove/reinstall the home-screen app.
 
-## Run locally
-Serve this folder over HTTPS (or localhost) using any static web server. Do not open `index.html` directly as a file because service workers and installability require a secure origin.
-
-Example:
-```bash
-python -m http.server 8000
-```
-For Android installation, deploy the folder to an HTTPS host, open the URL in Chrome on Android, then use ⋮ → Add to Home screen / Install app.
-
-## Notifications
-The prototype can request browser notification permission and issue local notifications while the app is open. It does not provide reliable background push while the app is closed. Background push requires a hosted push service and backend.
-
-## Important validation still required
-- Verify that the live API response and candle timestamps are correct on the intended Android browser.
-- Compare signal timestamps and values against the original MQL5 indicator over the same historical feed, accounting for feed differences.
-- Validate XAUUSD symbol availability and session handling.
-- Add automated unit tests and production error telemetry.
-- Do not use signals for live trading until independently validated.
-
-
-## v0.5 Balanced scalping update
-- M1/M5 are the intended entry timeframes; M15/M30 remain available for broader context.
-- Signal logic requires higher-timeframe EMA50/EMA200 direction, local EMA20/EMA50 alignment, RSI momentum (>=52 for BUY, <=48 for SELL), MACD agreement, and a closed-candle break of the prior candle high/low.
-- Strong signals require additional RSI momentum and breakout distance.
-- Trade plan: estimated entry at the latest closed candle close; SL 1.2 x ATR(14); TP1 1R, TP2 1.5R, TP3 2R.
-- WAIT remains when history, data quality, spread or setup conditions are insufficient. No trade execution is performed.
-- This is an experimental signal design and must be tested on demo; it does not promise accuracy or profit. Independent feed prices may differ from FBS.
+## Important limitations and testing
+- Browser SignalR availability, API field formats, Android browser behaviour, and data quality must be tested on-device. REST polling is retained as a fallback when streaming cannot connect.
+- EMA200 requires 200 closed higher-timeframe candles stored locally; clearing site data/browser storage removes that accumulated history.
+- The one-active-plan tracker persists in local storage and only monitors the currently selected symbol's live quote; keep the matching symbol selected while tracking a plan.
+- Biquote quotes can differ from FBS prices and spreads. News calendar availability depends on the provider.
+- No guaranteed accuracy, profitability, or exact execution price. Validate on demo before any real-money use.
