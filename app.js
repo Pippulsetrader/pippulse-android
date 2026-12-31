@@ -61,6 +61,14 @@ function evaluateMarket(){
  if(confirmed&&last&&!state.activePlan){createPlan(side,score,atrValue,last)}
  if(state.activePlan){$('signal').textContent=`${state.activePlan.strength} ${state.activePlan.side}`;$('signal').className='signalName '+(state.activePlan.side==='BUY'?'buy':'sell');renderPlan()}else{$('signal').textContent='WAIT';$('signal').className='signalName wait';renderPlan()}
  state.analysis={trend,structure,rsi:rsiValue,macd:macdValue?.bull?'BULLISH':'BEARISH',atr:atrValue,score,candidate,side,confirmed,why};
+   const panel=$('potentialSide');
+  const panelReason=$('potentialReason');
+  if(panel){
+    panel.textContent=confirmed?`CONFIRMED ${side}`:candidate;
+  }
+  if(panelReason){
+    panelReason.textContent=why;
+  }
 }
 function readHistory(){try{const v=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(v)?v:[]}catch{return []}}
 function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(state.history.slice(-50)))}catch{}}
